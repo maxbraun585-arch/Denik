@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src *;">
 <title>Stavební deník | ATLANTA Pc</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
@@ -37,40 +38,23 @@ footer{text-align:center;font-size:.8rem;color:#64748b;padding:12px}
 </style>
 </head>
 <body>
-
-<div class="top">
-  <h1>🏗️ Stavební deník <span class="tag">ATLANTA Pc</span></h1>
-  <button class="btn" onclick="window.print()">🖨️ PDF</button>
-</div>
-
-<div class="pbar no-p">
-  <select id="pSel" onchange="selP(this.value)"></select>
-  <button class="btn" style="background:#334155" onclick="addP()">➕ Nová</button>
-</div>
-
-<div class="tabs no-p">
-  <button class="tab act" onclick="go('logs',this)">📝 Záznamy</button>
-  <button class="tab" onclick="go('info',this)">📋 Identifikace</button>
-  <button class="tab" onclick="go('bak',this)">💾 Záloha</button>
-</div>
-
+<div class="top"><h1>🏗️ Stavební deník <span class="tag">ATLANTA Pc</span></h1><button class="btn" onclick="window.print()">🖨️ PDF</button></div>
+<div class="pbar no-p"><select id="pSel" onchange="selP(this.value)"></select><button class="btn" style="background:#334155" onclick="addP()">➕ Nová</button></div>
+<div class="tabs no-p"><button class="tab act" onclick="go('logs',this)">📝 Záznamy</button><button class="tab" onclick="go('info',this)">📋 Identifikace</button><button class="tab" onclick="go('bak',this)">💾 Záloha</button></div>
 <div class="wrap">
   <div id="p-logs" class="pg act">
     <div class="card no-p">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <b>Nový zápis</b>
-        <button type="button" class="btn b2" onclick="cpy()">📋 Ze včerejška</button>
-      </div>
-      <div class="bar"><span id="st">⏳ Spouštím...</span><button type="button" class="lbtn" onclick="boot()">🔄 Obnovit</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Nový zápis</b><button type="button" class="btn b2" onclick="cpy()">📋 Ze včerejška</button></div>
+      <div class="bar"><span id="st">⏳ Připojuji databázi...</span><button type="button" class="lbtn" onclick="boot()">🔄 Obnovit</button></div>
       <form onsubmit="saveL(event)">
         <div class="fg"><label>Datum * <button type="button" class="lbtn" onclick="setDT()">📅 Dnes</button></label><input type="date" id="fD" required></div>
         <div class="fg"><label>Čas *</label><input type="time" id="fT" required></div>
         <div class="fg"><label>Pracovní doba</label><input type="text" id="fH" value="07:00 – 16:00"></div>
-        <div class="fg"><label>Počasí a teploty * <button type="button" class="lbtn" onclick="getW()">📍 Načíst</button></label><input type="text" id="fW" required></div>
-        <div class="fg"><label>Poloha (Obec / GPS)</label><input type="text" id="fL"></div>
+        <div class="fg"><label>Místo stavby (Obec pro počasí) * <button type="button" class="lbtn" onclick="getW()">📍 Načíst počasí</button></label><input type="text" id="fL" value="Teplice" required></div>
+        <div class="fg"><label>Počasí a teploty * <button type="button" class="lbtn" onclick="getW()">🔄 Aktualizovat</button></label><input type="text" id="fW" required></div>
         <div class="fg"><label>Pracovníci *</label><textarea id="fWk" required placeholder="1x stavbyvedoucí, 3x zedník"></textarea></div>
         <div class="fg"><label>Mechanizace</label><textarea id="fM" placeholder="Bagr, dodávka"></textarea></div>
-        <div class="fg"><label>Popis prací a událostí *</label><textarea id="fDs" required></textarea></div>
+        <div class="fg"><label>Popis prací a událostí *</label><textarea id="fDesc" required></textarea></div>
         <div class="fg"><label>Odchylky / Vícepráce</label><textarea id="fDv"></textarea></div>
         <div class="fg"><label>Záznamy TDI / BOZP</label><textarea id="fTd"></textarea></div>
         <div class="fg"><label>Fotodokumentace</label><input type="file" id="fPh" accept="image/*" multiple onchange="addPh(event)"><div id="prv" class="photos"></div></div>
@@ -80,30 +64,189 @@ footer{text-align:center;font-size:.8rem;color:#64748b;padding:12px}
     </div>
     <div id="lst"></div>
   </div>
-
-  <div id="p-info" class="pg">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Identifikace stavby</b><button type="button" class="btn bok" onclick="saveI()">💾 Uložit</button></div>
-      <div class="fg"><label>Název stavby</label><input id="iName"></div>
-      <div class="fg"><label>Místo / Parcela</label><input id="iLoc"></div>
-      <div class="fg"><label>Č.j. povolení / SÚ</label><input id="iPerm"></div>
-      <div class="fg"><label>Termín realizace</label><input id="iDate"></div>
-      <div class="fg"><label>Investor</label><input id="iInv"></div>
-      <div class="fg"><label>Zhotovitel</label><input id="iCon"></div>
-      <div class="fg"><label>Stavbyvedoucí</label><input id="iMan"></div>
-      <div class="fg"><label>Technický dozor (TDI)</label><input id="iTdi"></div>
-      <div class="fg"><label>Projektant / AD</label><input id="iDes"></div>
-      <div class="fg"><label>Koordinátor BOZP</label><input id="iBozp"></div>
-    </div>
-  </div>
-
-  <div id="p-bak" class="pg no-p">
-    <div class="card"><b>Záloha stavby</b><br><br><button type="button" class="btn" onclick="exp()">⬇️ Stáhnout zálohu (.json)</button></div>
-  </div>
+  <div id="p-info" class="pg"><div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Identifikace stavby</b><button type="button" class="btn bok" onclick="saveI()">💾 Uložit</button></div>
+    <div class="fg"><label>Název stavby</label><input id="iName"></div><div class="fg"><label>Místo / Parcela</label><input id="iLoc"></div>
+    <div class="fg"><label>Č.j. povolení / SÚ</label><input id="iPerm"></div><div class="fg"><label>Termín realizace</label><input id="iDate"></div>
+    <div class="fg"><label>Investor</label><input id="iInv"></div><div class="fg"><label>Zhotovitel</label><input id="iCon"></div>
+    <div class="fg"><label>Stavbyvedoucí</label><input id="iMan"></div><div class="fg"><label>Technický dozor (TDI)</label><input id="iTdi"></div>
+    <div class="fg"><label>Projektant / AD</label><input id="iDes"></div><div class="fg"><label>Koordinátor BOZP</label><input id="iBozp"></div>
+  </div></div>
+  <div id="p-bak" class="pg no-p"><div class="card"><b>Záloha stavby</b><br><br><button type="button" class="btn" onclick="exp()">⬇️ Stáhnout zálohu (.json)</button></div></div>
 </div>
-
 <footer>Stavební deník &bull; Vývojář: <b style="white-space:nowrap">ATLANTA Pc</b></footer>
-<script src="https://jsdelivr.net"></script>
-<script src="app.js"></script>
+<script>
+const U = 'https://supabase.co';
+const K = 'sb_publishable__pVJJLSBXMTJIFMjNHE7qA_uu873oNO';
+const HDR = { apikey: K, 'Content-Type': 'application/json' };
+let ps = [], cid = '', lgs = [], phs = [];
+
+const $ = id => document.getElementById(id);
+const st = m => { $('st').textContent = m; };
+const td = () => new Date().toISOString().slice(0, 10);
+const nt = () => new Date().toTimeString().slice(0, 5);
+const setDT = () => { $('fD').value = td(); $('fT').value = nt(); };
+
+function go(id, el) {
+  document.querySelectorAll('.pg').forEach(x => x.classList.remove('act'));
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('act'));
+  $('p-' + id).classList.add('act');
+  el.classList.add('act');
+}
+
+async function api(path, opt = {}) {
+  opt.headers = Object.assign({}, HDR, opt.headers || {});
+  const r = await fetch(U + path, opt);
+  if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + await r.text());
+  const raw = await r.text();
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function getW() {
+  setDT();
+  const city = ($('fL').value || $('iLoc').value || '').trim();
+  if (!city) { $('fW').value = 'Zadejte obec do pole Místo stavby'; return; }
+  $('fW').value = 'Stahuji počasí pro: ' + city + '...';
+  try {
+    const gData = await (await fetch('https://open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json')).json();
+    if (gData.results && gData.results.length > 0) {
+      const loc = gData.results.shift();
+      const wData = await (await fetch('https://open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto')).json();
+      const cd = wData.current_weather.weathercode;
+      const tx = cd === 0 ? 'Jasno' : cd <= 3 ? 'Polojasno' : cd <= 48 ? 'Mlha' : cd <= 67 ? 'Déšť' : cd <= 77 ? 'Sněžení' : 'Oblačno';
+      const mn = Math.round(wData.daily.temperature_2m_min.shift());
+      const mx = Math.round(wData.daily.temperature_2m_max.shift());
+      $('fW').value = `${tx}, ${Math.round(wData.current_weather.temperature)} °C (den ${mn} / ${mx} °C)`;
+      return;
+    }
+  } catch (e) {}
+  $('fW').value = 'Počasí nedostupné (zkontrolujte internet)';
+}
+
+async function boot() {
+  setDT();
+  try {
+    await loadP();
+  } catch (e) {
+    st('❌ Chyba DB: ' + e.message);
+    if ($('fL').value) await getW();
+  }
+}
+
+async function loadP() {
+  ps = await api('/stavby?select=*&order=created_at.asc');
+  if (!ps || !ps.length) {
+    await api('/stavby', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id: 's-' + Date.now(), nazev: 'Hlavní stavba', info: { Name: 'Hlavní stavba', Loc: 'Teplice' } }) });
+    return loadP();
+  }
+  if (!cid || !ps.some(x => x.id === cid)) cid = ps.slice(0, 1).pop().id;
+  $('pSel').innerHTML = ps.map(p => `<option value="${p.id}" ${p.id === cid ? 'selected' : ''}>🏗️ ${p.nazev}</option>`).join('');
+  await selP(cid);
+}
+
+async function selP(id) {
+  cid = id;
+  const p = ps.find(x => x.id === id);
+  if (!p) return;
+  const f = p.info || {};
+  ['Name','Loc','Perm','Date','Inv','Con','Man','Tdi','Des','Bozp'].forEach(k => { $('i' + k).value = f[k] || (k === 'Name' ? p.nazev : ''); });
+  if (f.Loc) $('fL').value = f.Loc;
+  if (f.Man && !$('fAu').value) $('fAu').value = f.Man;
+  await getW();
+  await loadL(id);
+}
+
+async function addP() {
+  const n = prompt('Název nové stavby:');
+  if (!n || !n.trim()) return;
+  const m = prompt('Obec / město stavby (pro počasí):') || '';
+  const id = 's-' + Date.now();
+  await api('/stavby', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, nazev: n.trim(), info: { Name: n.trim(), Loc: m.trim() } }) });
+  cid = id;
+  await loadP();
+}
+
+async function saveI() {
+  const f = {};
+  ['Name','Loc','Perm','Date','Inv','Con','Man','Tdi','Des','Bozp'].forEach(k => { f[k] = $('i' + k).value; });
+  await api('/stavby?id=eq.' + encodeURIComponent(cid), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ nazev: f.Name.trim() || 'Stavba', info: f }) });
+  alert('Uloženo.');
+  await loadP();
+}
+
+function renderCard(l) {
+  const imgs = (l.photos || []).map(s => `<img src="${s}" onclick="window.open(this.src)">`).join('');
+  const btns = l.locked ? '' : `<div class="no-p"><button class="btn bok" onclick="lck(${l.id})">✍️ Podepsat</button> <button class="bdel" onclick="del(${l.id})">Smazat</button></div>`;
+  return `
+    <div class="log ${l.locked ? 'lck' : ''}">
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px">
+        <span>${new Date(l.date).toLocaleDateString('cs-CZ')} ${l.time}</span>
+        <span>${l.locked ? '🔒 Podepsáno' : '✏️ Koncept'}</span>
+      </div>
+      <div class="fg"><b>Místo:</b> ${l.location || ''}</div>
+      <div class="fg"><b>Počasí:</b> ${l.weather} (${l.hours})</div>
+      <div class="fg"><b>Pracovníci:</b> ${l.workers}</div>
+      ${l.machines ? `<div class="fg"><b>Mechanizace:</b> ${l.machines}</div>` : ''}
+      <div class="fg"><b>Průběh prací:</b><br><span style="white-space:pre-wrap">${l.work}</span></div>
+      ${l.dev ? `<div class="fg" style="color:#dc2626"><b>Odchylky:</b> ${l.dev}</div>` : ''}
+      ${l.tdi ? `<div class="fg" style="color:#1d4ed8"><b>TDI/BOZP:</b> ${l.tdi}</div>` : ''}
+      ${imgs ? `<div class="photos">${imgs}</div>` : ''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.8rem;color:#64748b">
+        <span>Zapsal: ${l.author}</span>${btns}
+      </div>
+    </div>`;
+}
+
+async function loadL(pid) {
+  const rows = await api('/zaznamy?select=*&stavba_id=eq.' + encodeURIComponent(pid));
+  lgs = (rows || []).map(x => x.data).sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+  $('lst').innerHTML = lgs.length ? lgs.map(renderCard).join('') : '<div class="card" style="text-align:center;color:#64748b">Zatím žádné záznamy.</div>';
+  st(`🟢 Online • Sdíleno pro tým (${lgs.length} záznamů)`);
+}
+
+function cpy() {
+  const l = lgs.slice(0, 1).pop();
+  if (!l) return alert('Žádný záznam.');
+  $('fH').value = l.hours; $('fWk').value = l.workers; $('fM').value = l.machines; $('fAu').value = l.author;
+}
+
+function addPh(e) {
+  Array.from(e.target.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const i = new Image();
+      i.onload = () => {
+        const c = document.createElement('canvas'), s = Math.min(1, 700 / i.width);
+        c.width = i.width * s; c.height = i.height * s;
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+        const d = c.toDataURL('image/jpeg', 0.6);
+        phs.push(d);
+        const m = document.createElement('img'); m.src = d; $('prv').appendChild(m);
+      };
+      i.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+async function saveL(e) {
+  e.preventDefault();
+  const b = $('sBtn'); b.disabled = true; b.textContent = '⏳ Ukládám...';
+  try {
+    const o = { id: Date.now(), date: $('fD').value || td(), time: $('fT').value || nt(), hours: $('fH').value, weather: $('fW').value, location: $('fL').value, workers: $('fWk').value, machines: $('fM').value, work: $('fDesc').value, dev: $('fDv').value, tdi: $('fTd').value, photos: [...phs], author: $('fAu').value, locked: false };
+    await api('/zaznamy', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id: o.id, stavba_id: cid, data: o }) });
+    $('fDesc').value = ''; $('fDv').value = ''; $('fTd').value = ''; $('prv').innerHTML = ''; phs = []; setDT();
+    await loadL(cid);
+  } catch (err) { alert('Chyba: ' + err.message); }
+  b.disabled = false; b.textContent = '💾 Uložit a odeslat všem';
+}
+
+async function lck(id) { if (!confirm('Podepsat a uzamknout?')) return; const x = lgs.find(a => a.id === id); x.locked = true; await api('/zaznamy?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: x }) }); await loadL(cid); }
+async function del(id) { if (!confirm('Smazat?')) return; await api('/zaznamy?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); await loadL(cid); }
+function exp() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ dev: 'ATLANTA Pc', stavba: ps.find(x => x.id === cid), zaznamy: lgs })], { type: 'application/json' })); a.download = 'denik-' + td() + '.json'; a.click(); }
+
+boot();
+setInterval(() => { if (cid) loadL(cid); }, 15000);
+</script>
 </body>
 </html>
