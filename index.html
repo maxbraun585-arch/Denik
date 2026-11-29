@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stavební deník | ATLANTA Pc</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{background:#f1f5f9;color:#1e293b;margin:0;padding-bottom:30px}
+.top{background:#0f172a;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:1rem;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tag{background:#ea580c;color:#fff;font-size:.7rem;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.pbar{background:#1e293b;padding:8px 12px;display:flex;gap:8px}
+.pbar select{flex:1;padding:8px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569}
+.tabs{background:#fff;display:flex;border-bottom:1px solid #cbd5e1}
+.tab{flex:1;background:none;border:none;padding:12px 4px;font-weight:700;color:#64748b;border-bottom:3px solid transparent}
+.tab.act{color:#f97316;border-bottom-color:#f97316}
+.wrap{max-width:800px;margin:12px auto;padding:0 12px}
+.pg{display:none}.pg.act{display:block}
+.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;border:1px solid #e2e8f0}
+.fg{margin-bottom:10px}
+label{display:flex;justify-content:space-between;font-size:.75rem;font-weight:700;color:#64748b;margin-bottom:4px;text-transform:uppercase}
+input,textarea,select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;font-size:.95rem;background:#f8fafc}
+textarea{min-height:65px}
+.btn{background:#f97316;color:#fff;border:none;padding:9px 12px;border-radius:6px;font-weight:600;cursor:pointer;white-space:nowrap}
+.b2{background:#e2e8f0;color:#1e293b;font-size:.8rem;padding:6px 10px}
+.bok{background:#16a34a;font-size:.8rem;padding:6px 10px}
+.bdel{background:none;color:#dc2626;border:none;font-size:.8rem;padding:6px}
+.lbtn{background:none;border:none;color:#f97316;font-weight:700;font-size:.75rem;padding:0;cursor:pointer}
+.bar{background:#eff6ff;color:#1e40af;padding:8px 10px;border-radius:6px;font-size:.8rem;margin-bottom:12px;display:flex;justify-content:space-between}
+.log{background:#fff;border:1px solid #cbd5e1;border-left:5px solid #f97316;border-radius:8px;padding:12px;margin-bottom:12px}
+.log.lck{border-left-color:#16a34a}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.photos img{width:80px;height:80px;object-fit:cover;border-radius:4px}
+footer{text-align:center;font-size:.8rem;color:#64748b;padding:12px}
+@media print{.top,.pbar,.tabs,.no-p,.bar{display:none!important}.pg{display:block!important}#p-bak{display:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>🏗️ Stavební deník <span class="tag">ATLANTA Pc</span></h1>
+  <button class="btn" onclick="window.print()">🖨️ PDF</button>
+</div>
+
+<div class="pbar no-p">
+  <select id="pSel" onchange="selP(this.value)"></select>
+  <button class="btn" style="background:#334155" onclick="addP()">➕ Nová</button>
+</div>
+
+<div class="tabs no-p">
+  <button class="tab act" onclick="go('logs',this)">📝 Záznamy</button>
+  <button class="tab" onclick="go('info',this)">📋 Identifikace</button>
+  <button class="tab" onclick="go('bak',this)">💾 Záloha</button>
+</div>
+
+<div class="wrap">
+  <div id="p-logs" class="pg act">
+    <div class="card no-p">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b>Nový zápis</b>
+        <button type="button" class="btn b2" onclick="cpy()">📋 Ze včerejška</button>
+      </div>
+      <div class="bar"><span id="st">⏳ Spouštím...</span><button type="button" class="lbtn" onclick="boot()">🔄 Obnovit</button></div>
+      <form onsubmit="saveL(event)">
+        <div class="fg"><label>Datum * <button type="button" class="lbtn" onclick="setDT()">📅 Dnes</button></label><input type="date" id="fD" required></div>
+        <div class="fg"><label>Čas *</label><input type="time" id="fT" required></div>
+        <div class="fg"><label>Pracovní doba</label><input type="text" id="fH" value="07:00 – 16:00"></div>
+        <div class="fg"><label>Počasí a teploty * <button type="button" class="lbtn" onclick="getW()">📍 Načíst</button></label><input type="text" id="fW" required></div>
+        <div class="fg"><label>Poloha (Obec / GPS)</label><input type="text" id="fL"></div>
+        <div class="fg"><label>Pracovníci *</label><textarea id="fWk" required placeholder="1x stavbyvedoucí, 3x zedník"></textarea></div>
+        <div class="fg"><label>Mechanizace</label><textarea id="fM" placeholder="Bagr, dodávka"></textarea></div>
+        <div class="fg"><label>Popis prací a událostí *</label><textarea id="fDs" required></textarea></div>
+        <div class="fg"><label>Odchylky / Vícepráce</label><textarea id="fDv"></textarea></div>
+        <div class="fg"><label>Záznamy TDI / BOZP</label><textarea id="fTd"></textarea></div>
+        <div class="fg"><label>Fotodokumentace</label><input type="file" id="fPh" accept="image/*" multiple onchange="addPh(event)"><div id="prv" class="photos"></div></div>
+        <div class="fg"><label>Zapsal *</label><input type="text" id="fAu" required placeholder="Jméno a funkce"></div>
+        <button type="submit" class="btn" id="sBtn" style="width:100%">💾 Uložit a odeslat všem</button>
+      </form>
+    </div>
+    <div id="lst"></div>
+  </div>
+
+  <div id="p-info" class="pg">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Identifikace stavby</b><button type="button" class="btn bok" onclick="saveI()">💾 Uložit</button></div>
+      <div class="fg"><label>Název stavby</label><input id="iName"></div>
+      <div class="fg"><label>Místo / Parcela</label><input id="iLoc"></div>
+      <div class="fg"><label>Č.j. povolení / SÚ</label><input id="iPerm"></div>
+      <div class="fg"><label>Termín realizace</label><input id="iDate"></div>
+      <div class="fg"><label>Investor</label><input id="iInv"></div>
+      <div class="fg"><label>Zhotovitel</label><input id="iCon"></div>
+      <div class="fg"><label>Stavbyvedoucí</label><input id="iMan"></div>
+      <div class="fg"><label>Technický dozor (TDI)</label><input id="iTdi"></div>
+      <div class="fg"><label>Projektant / AD</label><input id="iDes"></div>
+      <div class="fg"><label>Koordinátor BOZP</label><input id="iBozp"></div>
+    </div>
+  </div>
+
+  <div id="p-bak" class="pg no-p">
+    <div class="card"><b>Záloha stavby</b><br><br><button type="button" class="btn" onclick="exp()">⬇️ Stáhnout zálohu (.json)</button></div>
+  </div>
+</div>
+
+<footer>Stavební deník &bull; Vývojář: <b style="white-space:nowrap">ATLANTA Pc</b></footer>
+<script src="https://jsdelivr.net"></script>
+<script src="app.js"></script>
+</body>
+</html>
