@@ -305,13 +305,14 @@ setInterval(() => { if (cid) loadL(cid); }, 15000);
   const st = document.createElement('style');
   document.head.appendChild(st);
   const apply = () => {
-    st.textContent = dark ? `
+        st.textContent = dark ? `@media screen{
       body{background:#090d16!important;color:#f1f5f9!important}
       .card,.tabs{background:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}
       .tab{color:#94a3b8!important}.tab.act{color:#fb923c!important;border-color:#fb923c!important}
       input,select,textarea{background:#0f172a!important;color:#f8fafc!important;border-color:#475569!important}
       label{color:#cbd5e1!important}
-    ` : '';
+    }` : '';
+
     b.textContent = dark ? '☀️' : '🌙';
     localStorage.setItem('ap_dark', dark ? '1' : '0');
   };
