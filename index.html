@@ -298,6 +298,26 @@ setInterval(() => { if (cid) loadL(cid); }, 15000);
   setTimeout(() => inp.focus(), 100);
 })();
 </script>
+<script>
+(function(){
+  const cols = ['#ea580c', '#2563eb', '#16a34a', '#dc2626', '#475569'];
+  let idx = Number(localStorage.getItem('ap_col') || 0);
+  const st = document.createElement('style');
+  document.head.appendChild(st);
+  const apply = () => {
+    const c = cols[idx % cols.length];
+    st.textContent = `button:not(.sec):not(.ok):not(.del),.badge{background:${c}!important}.tab.act{color:${c}!important;border-color:${c}!important}.rec:not(.lock){border-left-color:${c}!important}`;
+    localStorage.setItem('ap_col', idx % cols.length);
+  };
+  apply();
+  const b = document.createElement('button');
+  b.textContent = '🎨';
+  b.className = 'no-p';
+  b.style.cssText = 'position:fixed;bottom:14px;right:14px;width:44px;height:44px;border-radius:50%;font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:999;padding:0';
+  b.onclick = () => { idx++; apply(); };
+  document.body.appendChild(b);
+})();
+</script>
 
 </body>
 </html>
