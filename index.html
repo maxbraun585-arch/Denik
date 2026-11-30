@@ -444,7 +444,8 @@ setInterval(() => { if (cid) loadL(cid); }, 15000);
     const key = 'dw_chk_' + (document.getElementById('selS')?.value || '0');
     const st = JSON.parse(localStorage.getItem(key) || '{}');
     const out = items.map((t, i) => `${st[i] ? '[ANO]' : '[NE]'} ${t}`).join('\n');
-    if (tx) { tx.value = (tx.value ? tx.value + '\n\n' : '') + 'KONTROLA PŘED ZAKLOPENÍM KONSTRUKCE:\n' + out; }
+    const box = document.querySelector('textarea'); if (box) { box.value = (box.value ? box.value + '\n\n' : '') + 'KONTROLA PŘED ZAKLOPENÍM KONSTRUKCE:\n' + out; }
+
     mod.style.display = 'none';
   };
   document.getElementById('dwChk').after(pBtn);
