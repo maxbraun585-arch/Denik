@@ -261,5 +261,25 @@ function exp() { const a = document.createElement('a'); a.href = URL.createObjec
 boot();
 setInterval(() => { if (cid) loadL(cid); }, 15000);
 </script>
+  <script>
+(function(){
+  const c = document.createElement('canvas');
+  c.width = 192; c.height = 192;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, 192, 192);
+  x.fillStyle = '#ea580c'; x.fillRect(16, 16, 160, 160);
+  x.fillStyle = '#ffffff'; x.font = 'bold 82px sans-serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('AP', 96, 102);
+  const png = c.toDataURL('image/png');
+  document.querySelectorAll('link[rel*="icon"]').forEach(e => e.remove());
+  ['icon', 'apple-touch-icon'].forEach(r => {
+    const l = document.createElement('link');
+    l.rel = r; l.type = 'image/png'; l.href = png;
+    document.head.appendChild(l);
+  });
+})();
+</script>
+
 </body>
 </html>
