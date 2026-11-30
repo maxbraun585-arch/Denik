@@ -103,11 +103,13 @@ async function getW() {
   if (!city) { $('fW').value = 'Zadejte obec'; return; }
   $('fW').value = 'Stahuji počasí...';
   try {
-    const u1 = 'https://' + 'geocoding-api.' + 'open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json';
+    const u1 = 'https://' + 'geocoding-api.' + 'open-meteo.com/v1/search?name=
+      ' + encodeURIComponent(city) + '&count=1&language=cs&format=json';
     const gData = await (await fetch(u1)).json();
     const loc = gData.results && gData.results.at(0);
     if (!loc) { $('fW').value = 'Obec nenalezena'; return; }
-        const u2 = 'https://' + 'api.' + 'open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto';
+        const u2 = 'https://' + 'api.' + 'open-meteo.com/v1/forecast?latitude=
+          ' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto';
 
     const wData = await (await fetch(u2)).json();
     const cd = wData.current_weather.weathercode;
