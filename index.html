@@ -109,16 +109,24 @@ async function getW() {
   try {
     const gData = await (await fetch('https://open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json')).json();
     if (gData.results && gData.results.length > 0) {
-      const loc = gData.results.shift();
+      const loc = gData.results[0];
       const wData = await (await fetch('https://open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto')).json();
       const cd = wData.current_weather.weathercode;
       const tx = cd === 0 ? 'Jasno' : cd <= 3 ? 'Polojasno' : cd <= 48 ? 'Mlha' : cd <= 67 ? 'Déšť' : cd <= 77 ? 'Sněžení' : 'Oblačno';
-      const mn = Math.round(wData.daily.temperature_2m_min.shift());
-      const mx = Math.round(wData.daily.temperature_2m_max.shift());
+      const mn = Math.round(wData.daily.temperature_2m_min[0]);
+      const mx = Math.round(wData.daily.temperature_2m_max[0]);
       $('fW').value = `${tx}, ${Math.round(wData.current_weather.temperature)} °C (den ${mn} / ${mx} °C)`;
       return;
     }
-  } catch (e) {}
+  } catch (e1) {}
+  try {
+    const w2 = await (await fetch('https://wttr.in' + encodeURIComponent(city) + '?format=j1&lang=cs')).json();
+    const c2 = w2.current_condition[0];
+    const t2 = w2.weather[0];
+    const d2 = (c2.lang_cs && c2.lang_cs.length) ? c2.lang_cs[0].value : c2.weatherDesc[0].value;
+    $('fW').value = `${d2}, ${c2.temp_C} °C (den ${t2.mintempC} / ${t2.maxtempC} °C)`;
+    return;
+  } catch (e2) {}
   $('fW').value = 'Počasí nedostupné (zkontrolujte internet)';
 }
 
@@ -138,7 +146,7 @@ async function loadP() {
     await api('/stavby', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id: 's-' + Date.now(), nazev: 'Hlavní stavba', info: { Name: 'Hlavní stavba', Loc: 'Teplice' } }) });
     return loadP();
   }
-  if (!cid || !ps.some(x => x.id === cid)) cid = ps.slice(0, 1).pop().id;
+  if (!cid || !ps.some(x => x.id === cid)) cid = ps[0].id;
   $('pSel').innerHTML = ps.map(p => `<option value="${p.id}" ${p.id === cid ? 'selected' : ''}>🏗️ ${p.nazev}</option>`).join('');
   await selP(cid);
 }
@@ -204,7 +212,7 @@ async function loadL(pid) {
 }
 
 function cpy() {
-  const l = lgs.slice(0, 1).pop();
+  const l = lgs;
   if (!l) return alert('Žádný záznam.');
   $('fH').value = l.hours; $('fWk').value = l.workers; $('fM').value = l.machines; $('fAu').value = l.author;
 }
