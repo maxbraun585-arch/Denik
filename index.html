@@ -436,6 +436,19 @@ setInterval(() => { if (cid) loadL(cid); }, 15000);
   openBtn.onclick = () => { renderChk(); mod.style.display = 'block'; };
   document.getElementById('dwClose').onclick = () => { mod.style.display = 'none'; };
   document.body.appendChild(openBtn);
+    const pBtn = document.createElement('button');
+  pBtn.type = 'button'; pBtn.className = 'ok';
+  pBtn.textContent = '📋 Vložit kontrolu do deníku (pro PDF)';
+  pBtn.style.cssText = 'width:100%;margin-top:10px';
+  pBtn.onclick = () => {
+    const key = 'dw_chk_' + (document.getElementById('selS')?.value || '0');
+    const st = JSON.parse(localStorage.getItem(key) || '{}');
+    const out = items.map((t, i) => `${st[i] ? '[ANO]' : '[NE]'} ${t}`).join('\n');
+    if (tx) { tx.value = (tx.value ? tx.value + '\n\n' : '') + 'KONTROLA PŘED ZAKLOPENÍM KONSTRUKCE:\n' + out; }
+    mod.style.display = 'none';
+  };
+  document.getElementById('dwChk').after(pBtn);
+
 })();
 </script>
 
