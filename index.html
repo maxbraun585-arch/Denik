@@ -105,8 +105,10 @@ async function getW() {
   try {
         const gData = await (await fetch('https://open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json')).json();
 
+
     if (gData.results && gData.results.length > 0) {
-            const loc = gData.results.at(0);
+            const wData = await (await fetch('https://open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto')).json();
+
       const wData = await (await fetch('https://open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto')).json();
       const cd = wData.current_weather.weathercode;
       const tx = cd === 0 ? 'Jasno' : cd <= 3 ? 'Polojasno' : cd <= 48 ? 'Mlha' : cd <= 67 ? 'Déšť' : cd <= 77 ? 'Sněžení' : 'Oblačno';
