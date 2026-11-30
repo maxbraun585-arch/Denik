@@ -100,33 +100,27 @@ function go(id, el) {
 async function getW() {
   setDT();
   const city = ($('fL').value || $('iLoc').value || '').trim();
-  if (!city) { $('fW').value = 'Zadejte obec do pole Místo stavby'; return; }
-  $('fW').value = 'Stahuji počasí pro: ' + city + '...';
+  if (!city) { $('fW').value = 'Zadejte obec'; return; }
+  $('fW').value = 'Stahuji počasí...';
   try {
-        const gData = await (await fetch('https://open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json')).json();
+    const u1 = 'https://' + 'geocoding-api.' + 'open-meteo.com' + encodeURIComponent(city) + '&count=1&language=cs&format=json';
+    const gData = await (await fetch(u1)).json();
+    const loc = gData.results && gData.results.at(0);
+    if (!loc) { $('fW').value = 'Obec nenalezena'; return; }
+        const u2 = 'https://' + 'api.' + 'open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto';
 
-    if (gData.results && gData.results.length > 0) {
-            const loc = gData.results.at(0);
-      const wData = await (await fetch('https://open-meteo.com' + loc.latitude + '&longitude=' + loc.longitude + '&current_weather=true&daily=temperature_2m_min,temperature_2m_max&timezone=auto')).json();
-      const cd = wData.current_weather.weathercode;
-      const tx = cd === 0 ? 'Jasno' : cd <= 3 ? 'Polojasno' : cd <= 48 ? 'Mlha' : cd <= 67 ? 'Déšť' : cd <= 77 ? 'Sněžení' : 'Oblačno';
-      const mn = Math.round(wData.daily.temperature_2m_min.at(0));
-      const mx = Math.round(wData.daily.temperature_2m_max.at(0));
-
-      $('fW').value = `${tx}, ${Math.round(wData.current_weather.temperature)} °C (den ${mn} / ${mx} °C)`;
-      return;
-    }
-  } catch (e1) {}
-  try {
-    const w2 = await (await fetch('https://wttr.in' + encodeURIComponent(city) + '?format=j1&lang=cs')).json();
-    const c2 = w2.current_condition;
-    const t2 = w2.weather;
-    const d2 = (c2.lang_cs && c2.lang_cs.length) ? c2.lang_cs.value : c2.weatherDesc.value;
-    $('fW').value = `${d2}, ${c2.temp_C} °C (den ${t2.mintempC} / ${t2.maxtempC} °C)`;
-    return;
-  } catch (e2) {}
-  $('fW').value = 'Počasí nedostupné (zkontrolujte internet)';
+    const wData = await (await fetch(u2)).json();
+    const cd = wData.current_weather.weathercode;
+    const tx = cd === 0 ? 'Jasno' : cd <= 3 ? 'Polojasno' : cd <= 48 ? 'Mlha' : cd <= 67 ? 'Déšť' : cd <= 77 ? 'Sněžení' : 'Oblačno';
+    const mn = Math.round(wData.daily.temperature_2m_min.at(0));
+    const mx = Math.round(wData.daily.temperature_2m_max.at(0));
+    $('fW').value = `${tx}, ${Math.round(wData.current_weather.temperature)} °C (den ${mn} / ${mx} °C)`;
+  } catch (e) {
+    $('fW').value = 'Počasí nedostupné (vyplňte ručně)';
+  }
 }
+
+
 
 async function boot() {
   setDT();
