@@ -197,19 +197,34 @@ async function hromadnyZapis() {
   }
   await loadData();
 }
-async function zapisAbsence() {
+
+  async function zapisAbsence() {
   const jmeno = $('inpJmeno').value.trim();
   if (!jmeno) { alert('Nejprve napište své jméno!'); $('inpJmeno').focus(); return; }
-  const duvod = prompt('Napište důvod (Lékař, Nemoc nebo Dovolená):', 'Dovolená');
+  const duvod = prompt('Napište důvod (Dovolená, Nemoc nebo Lékař):', 'Dovolená');
   if (!duvod) return;
-  const hod = prompt('Počet hodin absence (např. 8 nebo 4):', '8');
-  if (!hod || isNaN(Number(hod))) return;
-  const sid = $('selStavba').value;
+  const dLow = duvod.trim().toLowerCase();
   const dnes = new Date().toISOString().slice(0, 10);
-  await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: `${jmeno} (${duvod.trim()}: ${hod} h)`, prace_hod: 0, stav: 'hotovo' }) });
+  let popis = duvod.trim();
+
+  if (dLow.includes('dovol') || dLow.includes('nemoc')) {
+    const od = prompt('Datum OD (např. 2.12.):', new Date().toLocaleDateString('cs-CZ', {day:'numeric',month:'numeric'}));
+    if (!od) return;
+    const doDat = prompt('Datum DO (např. 5.12.):', od);
+    if (!doDat) return;
+    popis = `${duvod.trim()} (${od.trim()} – ${doDat.trim()})`;
+  } else {
+    const hod = prompt('Počet hodin u lékaře (např. 4):', '4');
+    if (!hod || isNaN(Number(hod))) return;
+    popis = `${duvod.trim()} (${hod} h)`;
+  }
+
+  const sid = $('selStavba').value;
+  await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: `${jmeno} – ${popis}`, prace_hod: 0, stav: 'hotovo' }) });
   await loadData();
 }
 
+  
 async function smazat(id) {
   if (!confirm('Opravdu smazat tento záznam docházky?')) return;
   await api('dochazka?id=eq.' + id, { method: 'DELETE' });
