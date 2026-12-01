@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='67' font-size='48' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EIN%3C/text%3E%3C/svg%3E">
+<title>Průběh stavby – ATLANTA Pc</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#f8fafc;color:#0f172a;padding-bottom:40px}
+  header{background:#1e293b;color:#fff;padding:16px;text-align:center}
+  h1{margin:0;font-size:19px}
+  .sub{font-size:12px;color:#cbd5e1;margin-top:4px}
+  .wrap{max-width:680px;margin:16px auto;padding:0 12px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #e2e8f0}
+  label{display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px;text-transform:uppercase}
+  select{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700}
+  .date-badge{display:inline-block;background:#ede9fe;color:#5b21b6;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:800}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+  .photos img{width:100%;height:130px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1;cursor:pointer}
+  footer{text-align:center;font-size:12px;color:#64748b;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏗️ Klientský přehled stavby</h1>
+  <div class="sub">Realizace: ATLANTA Pc • Pouze pro nahlížení</div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <label>Vyberte vaši stavbu</label>
+    <select id="sel" onchange="loadPosts()"></select>
+    <div id="info" style="margin-top:10px;font-size:13px;color:#475569"></div>
+  </div>
+  <div id="feed">Načítám průběh stavby...</div>
+  <footer>Průběh stavby online • ATLANTA Pc</footer>
+</div>
+
+<script>
+const URL_SB = 'https://' + 'gubgtfcqzpmgcziutint.' + 'supabase.co';
+const KEY_SB = 'sb_publishable__pVJJLSBXMTJIFMjNHE7qA_uu873oNO';
+const HD = {'apikey':KEY_SB,'Authorization':'Bearer '+KEY_SB};
+const $ = id => document.getElementById(id);
+let stavby = [];
+
+async function api(p){
+  const r = await fetch(URL_SB+'/rest/v1/'+p, {headers:HD});
+  return r.json();
+}
+
+async function init(){
+  stavby = await api('stavby?select=*&order=id.asc');
+  $('sel').innerHTML = stavby.map(s=>`<option value="${s.id}">${s.nazev}</option>`).join('');
+  loadPosts();
+}
+
+async function loadPosts(){
+  const sid = $('sel').value;
+  const st = stavby.find(x=>String(x.id)===String(sid));
+  $('info').innerHTML = st ? `📍 <strong>Místo:</strong> ${st.misto || '-'} &nbsp;|&nbsp; 👤 <strong>Investor:</strong> ${st.investor || '-'}` : '';
+  const rows = await api(`zaznamy?stavba_id=eq.${sid}&select=*&order=id.desc`);
+  $('feed').innerHTML = rows.length ? rows.map(r=>{
+    let imgs = [];
+    try { imgs = typeof r.fotky==='string' ? JSON.parse(r.fotky) : (r.fotky||[]); } catch(e){}
+    return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="date-badge">📅 ${r.datum || ''}</span>
+        <span style="font-size:12px;color:#64748b">🌤️ ${r.pocasi || ''}</span>
+      </div>
+      <div style="font-size:15px;line-height:1.5;white-space:pre-line">${r.popis || ''}</div>
+      ${imgs.length ? `<div class="photos">${imgs.map(src=>`<img src="${src}" onclick="window.open(this.src)">`).join('')}</div>` : ''}
+    </div>`;
+  }).join('') : '<div class="card" style="text-align:center;color:#64748b">Zatím nebyly zveřejněny žádné záznamy z této stavby.</div>';
+}
+
+init();
+</script>
+</body>
+</html>
