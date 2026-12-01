@@ -72,6 +72,8 @@ const NASTAVENI = {
       <button class="big-btn b-cesta" onclick="akce('cesta')">🚗 VYJÍŽDÍM NA STAVBU</button>
       <button class="big-btn b-prace" onclick="akce('prace')">🔨 ZAČÁTEK PRÁCE NA STAVBĚ</button>
       <button class="big-btn b-konec" onclick="akce('konec')">🏁 KONEC PRÁCE / ODJEZD</button>
+         <button class="big-btn" style="background:#6d28d9;padding:13px;font-size:15px" onclick="zapisAbsence()">🏥 Lékař / Nemoc / Dovolená</button>
+
     </div>
 
     <hr style="border:0;border-top:1px solid #334155;margin:16px 0">
@@ -193,6 +195,18 @@ async function hromadnyZapis() {
   for (const j of seznam) {
     await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: j, prace_hod: Number(hod), stav: 'hotovo' }) });
   }
+  await loadData();
+}
+async function zapisAbsence() {
+  const jmeno = $('inpJmeno').value.trim();
+  if (!jmeno) { alert('Nejprve napište své jméno!'); $('inpJmeno').focus(); return; }
+  const duvod = prompt('Napište důvod (Lékař, Nemoc nebo Dovolená):', 'Dovolená');
+  if (!duvod) return;
+  const hod = prompt('Počet hodin absence (např. 8 nebo 4):', '8');
+  if (!hod || isNaN(Number(hod))) return;
+  const sid = $('selStavba').value;
+  const dnes = new Date().toISOString().slice(0, 10);
+  await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: `${jmeno} (${duvod.trim()}: ${hod} h)`, prace_hod: 0, stav: 'hotovo' }) });
   await loadData();
 }
 
