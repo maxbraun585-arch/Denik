@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docházka ATLANTA Pc</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:40px}
+  header{background:#1e293b;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+  h1{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+  .badge{background:#2563eb;padding:4px 9px;border-radius:8px;font-size:13px;font-weight:800}
+  .wrap{max-width:600px;margin:14px auto;padding:0 12px}
+  .card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #334155}
+  label{display:block;font-size:12px;font-weight:700;color:#94a3b8;margin:8px 0 4px;text-transform:uppercase}
+  select,input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-weight:600}
+  .big-btn{width:100%;padding:18px;border:none;border-radius:12px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .big-btn:active{transform:scale(0.98)}
+  .b-cesta{background:#d97706}
+  .b-prace{background:#16a34a}
+  .b-konec{background:#dc2626}
+  .b-parta{background:#2563eb;padding:13px;font-size:15px}
+  .status-box{background:#0f172a;border:2px solid #334155;border-radius:12px;padding:14px;text-align:center;margin:12px 0}
+  .clock{font-size:32px;font-weight:900;color:#38bdf8;letter-spacing:1px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #334155;font-size:14px}
+  .row:last-child{border-bottom:none}
+  .pill{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .p-cesta{background:#78350f;color:#fde68a}
+  .p-prace{background:#14532d;color:#bbf7d0}
+  .p-hotovo{background:#1e3a8a;color:#bfdbfe}
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .sum-card{background:#0f172a;padding:12px;border-radius:10px;text-align:center;border:1px solid #334155}
+  .del-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
+  @media print{body{background:#fff;color:#000}.no-p{display:none!important}.card{background:#fff;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<script>
+const NASTAVENI = {
+  nazevFirmy: 'ATLANTA Pc',
+  zkratka: 'DO',
+  pinKod: '2026',
+  sbUrl: 'https://' + 'gubgtfcqzpmgcziutint.' + 'supabase.co',
+  sbKey: 'sb_publishable__pVJJLSBXMTJIFMjNHE7qA_uu873oNO'
+};
+</script>
+
+<header class="no-p">
+  <h1><span class="badge">DO</span> Docházka ATLANTA Pc</h1>
+  <div style="display:flex;gap:6px">
+    <button onclick="loadData()" style="background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700">🔄</button>
+    <button onclick="window.print()" style="background:#2563eb;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700">🖨️ PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card no-p">
+    <label>1. Vyberte stavbu</label>
+    <select id="selStavba" onchange="loadData()"></select>
+
+    <label>2. Vaše jméno (uloží se pro příště)</label>
+    <input id="inpJmeno" placeholder="Např. Jan Novák" onchange="localStorage.setItem('ap_worker', this.value.trim())">
+
+    <div class="status-box">
+      <div class="clock" id="hodiny">--:--</div>
+      <div id="aktualniStav" style="margin-top:4px;font-size:14px;color:#94a3b8">Načítám stav...</div>
+    </div>
+
+    <div id="tlacitka">
+      <button class="big-btn b-cesta" onclick="akce('cesta')">🚗 VYJÍŽDÍM NA STAVBU</button>
+      <button class="big-btn b-prace" onclick="akce('prace')">🔨 ZAČÁTEK PRÁCE NA STAVBĚ</button>
+      <button class="big-btn b-konec" onclick="akce('konec')">🏁 KONEC PRÁCE / ODJEZD</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid #334155;margin:16px 0">
+    <button class="big-btn b-parta" onclick="hromadnyZapis()">👥 Mistr: Zapsat celou partu najednou</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:16px;color:#38bdf8">📊 Přehled hodin na stavbě</strong>
+      <select id="filtrObdobi" style="width:auto;padding:6px 10px;font-size:13px" onchange="render()">
+        <option value="dnes">Dnes</option>
+        <option value="mesic">Tento měsíc</option>
+        <option value="vse">Všechny dny</option>
+      </select>
+    </div>
+
+    <div class="sum-grid">
+      <div class="sum-card">
+        <div style="font-size:12px;color:#94a3b8">ODPRACOVÁNO CELKEM</div>
+        <div id="sumPrace" style="font-size:22px;font-weight:900;color:#4ade80;margin-top:4px">0 hod</div>
+      </div>
+      <div class="sum-card">
+        <div style="font-size:12px;color:#94a3b8">CESTA CELKEM</div>
+        <div id="sumCesta" style="font-size:22px;font-weight:900;color:#fbbf24;margin-top:4px">0 hod</div>
+      </div>
+    </div>
+
+    <div id="souhrnLidi" style="margin-bottom:12px"></div>
+    <div id="seznamZaznamu"></div>
+  </div>
+</div>
+
+<script>
+const HD = { 'apikey': NASTAVENI.sbKey, 'Authorization': 'Bearer ' + NASTAVENI.sbKey, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
+const $ = id => document.getElementById(id);
+let stavby = [], zaznamy = [];
+
+setInterval(() => {
+  const d = new Date();
+  $('hodiny').textContent = d.toTimeString().slice(0, 5);
+}, 1000);
+
+async function api(p, opt = {}) {
+  const r = await fetch(NASTAVENI.sbUrl + '/rest/v1/' + p, { ...opt, headers: { ...HD, ...(opt.headers || {}) } });
+  if (!r.ok) throw new Error(await r.text());
+  return r.status === 204 ? null : r.json();
+}
+
+function diffHod(t1, t2) {
+  if (!t1 || !t2) return 0;
+  const [h1, m1] = t1.split(':').map(Number);
+  const [h2, m2] = t2.split(':').map(Number);
+  const rozdil = ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60;
+  return rozdil > 0 ? Math.round(rozdil * 100) / 100 : 0;
+}
+
+async function boot() {
+  $('inpJmeno').value = localStorage.getItem('ap_worker') || '';
+  try {
+    stavby = await api('stavby?select=id,nazev&order=id.asc');
+    $('selStavba').innerHTML = stavby.map(s => `<option value="${s.id}">${s.nazev}</option>`).join('');
+    await loadData();
+  } catch (e) {
+    $('aktualniStav').textContent = '❌ Chyba připojení k databázi';
+  }
+}
+
+async function loadData() {
+  const sid = $('selStavba').value;
+  if (!sid) return;
+  zaznamy = await api(`dochazka?stavba_id=eq.${sid}&select=*&order=datum.desc,id.desc`);
+  render();
+}
+
+async function akce(typ) {
+  const jmeno = $('inpJmeno').value.trim();
+  if (!jmeno) { alert('Nejprve napište své jméno!'); $('inpJmeno').focus(); return; }
+  localStorage.setItem('ap_worker', jmeno);
+
+  const sid = Number($('selStavba').value);
+  const dnes = new Date().toISOString().slice(0, 10);
+  const ted = new Date().toTimeString().slice(0, 5);
+
+  const mujDnes = zaznamy.find(z => z.datum === dnes && z.pracovnik.toLowerCase() === jmeno.toLowerCase() && z.stav !== 'hotovo');
+
+  if (typ === 'cesta') {
+    if (mujDnes) return alert('Dnes už máte směnu rozjetou!');
+    await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: jmeno, odjezd_cas: ted, stav: 'cesta' }) });
+  }
+  else if (typ === 'prace') {
+    if (mujDnes && mujDnes.stav === 'cesta') {
+      const cestaH = diffHod(mujDnes.odjezd_cas, ted);
+      await api('dochazka?id=eq.' + mujDnes.id, { method: 'PATCH', body: JSON.stringify({ prichod_cas: ted, cesta_hod: cestaH, stav: 'prace' }) });
+    } else if (!mujDnes) {
+      await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: jmeno, prichod_cas: ted, stav: 'prace' }) });
+    } else {
+      return alert('Práce už běží!');
+    }
+  }
+  else if (typ === 'konec') {
+    if (!mujDnes || !mujDnes.prichod_cas) return alert('Nemáte spuštěný začátek práce!');
+    const praceH = diffHod(mujDnes.prichod_cas, ted);
+    await api('dochazka?id=eq.' + mujDnes.id, { method: 'PATCH', body: JSON.stringify({ odchod_cas: ted, prace_hod: praceH, stav: 'hotovo' }) });
+  }
+  await loadData();
+}
+
+async function hromadnyZapis() {
+  const jmena = prompt('Zadejte jména pracovníků oddělená čárkou:\n(Např. Novák, Svoboda, Dvořák)');
+  if (!jmena) return;
+  const hod = prompt('Kolik hodin dnes odpracovali?', '8.5');
+  if (!hod || isNaN(Number(hod))) return;
+  const sid = Number($('selStavba').value);
+  const dnes = new Date().toISOString().slice(0, 10);
+  const seznam = jmena.split(',').map(x => x.trim()).filter(Boolean);
+  for (const j of seznam) {
+    await api('dochazka', { method: 'POST', body: JSON.stringify({ stavba_id: sid, datum: dnes, pracovnik: j, prace_hod: Number(hod), stav: 'hotovo' }) });
+  }
+  await loadData();
+}
+
+async function smazat(id) {
+  if (!confirm('Opravdu smazat tento záznam docházky?')) return;
+  await api('dochazka?id=eq.' + id, { method: 'DELETE' });
+  await loadData();
+}
+
+function render() {
+  const dnes = new Date().toISOString().slice(0, 10);
+  const mesic = dnes.slice(0, 7);
+  const jmeno = $('inpJmeno').value.trim().toLowerCase();
+
+  const aktivni = zaznamy.find(z => z.datum === dnes && z.pracovnik.toLowerCase() === jmeno && z.stav !== 'hotovo');
+  if (!jmeno) $('aktualniStav').textContent = 'Napište své jméno výše';
+  else if (!aktivni) $('aktualniStav').textContent = 'Připraven ke startu směny';
+  else if (aktivni.stav === 'cesta') $('aktualniStav').innerHTML = `🚗 Na cestě od <strong>${aktivni.odjezd_cas}</strong>`;
+  else if (aktivni.stav === 'prace') $('aktualniStav').innerHTML = `🔨 Pracuje od <strong>${aktivni.prichod_cas}</strong>`;
+
+  const flt = $('filtrObdobi').value;
+  const vyber = zaznamy.filter(z => flt === 'dnes' ? z.datum === dnes : flt === 'mesic' ? z.datum.startsWith(mesic) : true);
+
