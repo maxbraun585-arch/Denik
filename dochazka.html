@@ -133,7 +133,8 @@ async function boot() {
     $('selStavba').innerHTML = stavby.map(s => `<option value="${s.id}">${s.nazev}</option>`).join('');
     await loadData();
   } catch (e) {
-    $('aktualniStav').textContent = '❌ Chyba připojení k databázi';
+        $('aktualniStav').textContent = '❌ ' + e.message;
+
   }
 }
 
