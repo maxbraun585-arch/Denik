@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(function(){
+  const c=document.createElement('canvas');c.width=192;c.height=192;
+  const x=c.getContext('2d');x.fillStyle='#ea580c';x.fillRect(0,0,192,192);
+  x.fillStyle='#fff';x.font='900 84px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('AP',96,104);const u=c.toDataURL('image/png');
+  document.write('<link rel="icon" type="image/png" href="'+u+'"><link rel="apple-touch-icon" href="'+u+'">');
+})();
+</script>
+<title>ATLANTA Pc – Firemní portál</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:40px}
+  header{background:#1e293b;padding:18px 16px;text-align:center;border-bottom:1px solid #334155;position:relative}
+  h1{margin:0;font-size:21px;letter-spacing:.5px}
+  .sub{font-size:12px;color:#94a3b8;margin-top:4px}
+  .wrap{max-width:600px;margin:16px auto;padding:0 14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .stat-box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;text-align:center}
+  .stat-num{font-size:26px;font-weight:900;margin-top:4px}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .tile{display:flex;align-items:center;gap:14px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;text-decoration:none;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .tile:active{transform:scale(0.98)}
+  .ico{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0}
+  .t-title{font-size:17px;font-weight:800}
+  .t-desc{font-size:13px;color:#94a3b8;margin-top:3px}
+  .boss-only{display:none}
+  .logout-btn{position:absolute;right:12px;top:16px;background:#334155;color:#cbd5e1;border:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏗️ ATLANTA Pc</h1>
+  <div class="sub" id="roleLabel">Firemní portál staveb</div>
+  <button class="logout-btn" onclick="localStorage.removeItem('ap_role');location.reload()">🔒 Odhlásit</button>
+</header>
+
+<div class="wrap">
+  <div class="stats boss-only" id="bossStats">
+    <div class="stat-box">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8">DNES NA STAVBÁCH</div>
+      <div class="stat-num" id="stLidi" style="color:#38bdf8">-</div>
+    </div>
+    <div class="stat-box">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8">NÁŘADÍ V PROVOZU</div>
+      <div class="stat-num" id="stNaradi" style="color:#4ade80">-</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <a class="tile" href="./dochazka.html">
+      <div class="ico" style="background:#2563eb">DO</div>
+      <div>
+        <div class="t-title">Docházka na stavbu</div>
+        <div class="t-desc">Cesta, začátek a konec práce, dovolená, lékař</div>
+      </div>
+    </a>
+
+    <a class="tile" href="./naradi.html">
+      <div class="ico" style="background:#16a34a">NA</div>
+      <div>
+        <div class="t-title">Evidence nářadí</div>
+        <div class="t-desc">Přehled, na které stavbě a u koho je jaký stroj</div>
+      </div>
+    </a>
+
+    <a class="tile boss-only" href="./index.html">
+      <div class="ico" style="background:#ea580c">SD</div>
+      <div>
+        <div class="t-title">Stavební deník</div>
+        <div class="t-desc">Zápisy ze staveb, fotky, počasí a tisk PDF</div>
+      </div>
+    </a>
+
+    <a class="tile boss-only" href="./investor.html">
+      <div class="ico" style="background:#7c3aed">IN</div>
+      <div>
+        <div class="t-title">Nástěnka pro investora</div>
+        <div class="t-desc">Generování soukromých odkazů pro zákazníky</div>
+      </div>
+    </a>
+  </div>
+
+  <div style="text-align:center;font-size:12px;color:#64748b;margin-top:28px">Vývojář: <strong>ATLANTA Pc</strong></div>
+</div>
+
+<script>
+const URL_SB = 'https://' + 'gubgtfcqzpmgcziutint.' + 'supabase.co';
+const KEY_SB = 'sb_publishable__pVJJLSBXMTJIFMjNHE7qA_uu873oNO';
+const PIN_WORKER = '2026';
+const PIN_BOSS   = '8888';
+const HD = {'apikey':KEY_SB,'Authorization':'Bearer '+KEY_SB};
+
+function applyRole(role){
+  if (role === 'boss') {
+    document.querySelectorAll('.boss-only').forEach(el => el.style.display = el.classList.contains('stats') ? 'grid' : 'flex');
+    document.getElementById('roleLabel').textContent = 'Režim: Vedoucí stavby (Plný přístup)';
+    loadStats();
+  } else {
+    document.getElementById('roleLabel').textContent = 'Režim: Zaměstnanec (Docházka a nářadí)';
+  }
+}
+
+async function loadStats(){
+  try {
+    const dnes = new Date().toISOString().slice(0,10);
+    const [doch, nar] = await Promise.all([
+      fetch(`${URL_SB}/rest/v1/dochazka?datum=eq.${dnes}&select=id`, {headers:HD}).then(r=>r.json()),
+      fetch(`${URL_SB}/rest/v1/naradi?select=id`, {headers:HD}).then(r=>r.json())
+    ]);
+    document.getElementById('stLidi').textContent = Array.isArray(doch) ? doch.length : 0;
+    document.getElementById('stNaradi').textContent = Array.isArray(nar) ? nar.length : 0;
+  } catch(e){}
+}
+
+(function(){
+  const saved = localStorage.getItem('ap_role');
+  if (saved === 'boss' || saved === 'worker') { applyRole(saved); return; }
+
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px';
+  ov.innerHTML='<div style="background:#ea580c;font-weight:900;font-size:28px;padding:14px 22px;border-radius:16px;margin-bottom:16px">AP</div><h2>ATLANTA Pc – Portál</h2><p style="color:#94a3b8;margin:0 0 20px;font-size:14px">Zadejte svůj přístupový PIN</p><input id="pIn" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="font-size:28px;text-align:center;letter-spacing:8px;width:180px;padding:12px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff"><button id="pBtn" style="margin-top:16px;background:#ea580c;color:#fff;border:none;padding:12px 32px;border-radius:12px;font-size:16px;font-weight:700">Vstoupit</button>';
+  document.body.appendChild(ov);
+  const i=document.getElementById('pIn'), c=()=>{
+    if(i.value===PIN_BOSS){ localStorage.setItem('ap_role','boss'); localStorage.setItem('ap_pin','2026'); ov.remove(); applyRole('boss'); }
+    else if(i.value===PIN_WORKER){ localStorage.setItem('ap_role','worker'); localStorage.setItem('ap_pin','2026'); ov.remove(); applyRole('worker'); }
+    else i.value='';
+  };
+  document.getElementById('pBtn').onclick=c; i.onkeyup=e=>{if(e.key==='Enter'||i.value.length>=4)c();};
+})();
+</script>
+</body>
+</html>
