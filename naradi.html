@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316a34a'/%3E%3Ctext x='50' y='67' font-size='48' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3ENA%3C/text%3E%3C/svg%3E">
+<title>Nářadí ATLANTA Pc</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:40px}
+  header{background:#1e293b;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+  h1{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+  .badge{background:#16a34a;padding:4px 9px;border-radius:8px;font-size:13px;font-weight:800}
+  .wrap{max-width:600px;margin:14px auto;padding:0 12px}
+  .card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #334155}
+  label{display:block;font-size:12px;font-weight:700;color:#94a3b8;margin:8px 0 4px;text-transform:uppercase}
+  select,input{width:100%;font-size:16px;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-weight:600}
+  .btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;margin-top:10px;background:#16a34a}
+  .item{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px}
+  .tag{display:inline-block;background:#1e3a8a;color:#bfdbfe;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .sm-btn{border:none;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#fff}
+</style>
+</head>
+<body>
+<script>
+const CFG = {
+  pin: '2026',
+  url: 'https://' + 'gubgtfcqzpmgcziutint.' + 'supabase.co',
+  key: 'sb_publishable__pVJJLSBXMTJIFMjNHE7qA_uu873oNO'
+};
+</script>
+
+<header>
+  <h1><span class="badge">NA</span> Nářadí ATLANTA Pc</h1>
+  <button onclick="loadAll()" style="background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700">🔄</button>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <label>Kdo nářadí bere / přesouvá</label>
+    <input id="wName" placeholder="Vaše jméno" onchange="localStorage.setItem('ap_worker',this.value.trim())">
+    <label>Na jakou stavbu / sklad</label>
+    <select id="wSite"></select>
+    <hr style="border:0;border-top:1px solid #334155;margin:14px 0">
+    <label>Přidat nové nářadí / stroj do evidence</label>
+    <input id="newTool" placeholder="Např. Křížový laser Bosch, Hřebíkovačka...">
+    <input id="newNote" placeholder="Poznámka / revize (nepovinné)" style="margin-top:6px">
+    <button class="btn" onclick="addTool()">➕ Přidat stroj do evidence</button>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:16px;color:#4ade80;display:block;margin-bottom:10px">🧰 Kde se co nachází</strong>
+    <div id="list">Načítám nářadí...</div>
+  </div>
+</div>
+
+<script>
+const HD = {'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json','Prefer':'return=representation'};
+const $ = id => document.getElementById(id);
+
+async function api(p, opt={}){
+  const r = await fetch(CFG.url+'/rest/v1/'+p, {...opt, headers:{...HD,...(opt.headers||{})}});
+  if(!r.ok) throw new Error(await r.text());
+  return r.status===204 ? null : r.json();
+}
+
+async function loadAll(){
+  $('wName').value = localStorage.getItem('ap_worker') || '';
+  const stavby = await api('stavby?select=nazev&order=id.asc');
+  $('wSite').innerHTML = '<option value="🏢 Firemní sklad">🏢 Firemní sklad</option>' + stavby.map(s=>`<option value="🏗️ ${s.nazev}">🏗️ ${s.nazev}</option>`).join('');
+  const tools = await api('naradi?select=*&order=nazev.asc');
+  $('list').innerHTML = tools.length ? tools.map(t=>`
+    <div class="item">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+        <div>
+          <strong style="font-size:16px">${t.nazev}</strong>
+          ${t.poznamka ? `<div style="font-size:12px;color:#fbbf24;margin-top:2px">⚠️ ${t.poznamka}</div>` : ''}
+          <div style="margin-top:6px"><span class="tag">${t.stavba_nazev || '🏢 Firemní sklad'}</span></div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:4px">Drží: <strong>${t.drzi || 'Nikdo'}</strong> • ${t.cas || ''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="sm-btn" style="background:#2563eb" onclick="moveTool(${t.id})">📍 Vzít sem</button>
+          <button class="sm-btn" style="background:#dc2626" onclick="delTool(${t.id})">✕</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div style="color:#94a3b8;text-align:center">Zatím žádné nářadí. Přidejte první stroj výše.</div>';
+}
+
+async function addTool(){
+  const nazev = $('newTool').value.trim();
+  if(!nazev) return alert('Napište název nářadí!');
+  const kdo = $('wName').value.trim() || 'Sklad';
+  const kam = $('wSite').value;
+  const cas = new Date().toLocaleString('cs-CZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  await api('naradi',{method:'POST',body:JSON.stringify({nazev,stavba_nazev:kam,drzi:kdo,cas,poznamka:$('newNote').value.trim()})});
+  $('newTool').value=''; $('newNote').value='';
+  loadAll();
+}
+
+async function moveTool(id){
+  const kdo = $('wName').value.trim();
+  if(!kdo){ alert('Nejprve napište své jméno nahoře!'); $('wName').focus(); return; }
+  localStorage.setItem('ap_worker', kdo);
+  const kam = $('wSite').value;
+  const cas = new Date().toLocaleString('cs-CZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  await api('naradi?id=eq.'+id,{method:'PATCH',body:JSON.stringify({stavba_nazev:kam,drzi:kdo,cas})});
+  loadAll();
+}
+
+async function delTool(id){
+  if(!confirm('Smazat toto nářadí z evidence?')) return;
+  await api('naradi?id=eq.'+id,{method:'DELETE'});
+  loadAll();
+}
+
+loadAll();
+
+(function(){
+  if(!CFG.pin || localStorage.getItem('ap_pin')===CFG.pin) return;
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px';
+  ov.innerHTML='<div style="background:#16a34a;font-weight:900;font-size:28px;padding:14px 22px;border-radius:16px;margin-bottom:16px">NA</div><h2>Nářadí ATLANTA Pc</h2><input id="pIn" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="font-size:28px;text-align:center;letter-spacing:8px;width:180px;padding:12px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff"><button id="pBtn" style="margin-top:16px;background:#16a34a;color:#fff;border:none;padding:12px 32px;border-radius:12px;font-size:16px;font-weight:700">Odemknout</button>';
+  document.body.appendChild(ov);
+  const i=$('pIn'), c=()=>{if(i.value===CFG.pin){localStorage.setItem('ap_pin',CFG.pin);ov.remove();}else i.value='';};
+  $('pBtn').onclick=c; i.onkeyup=e=>{if(e.key==='Enter'||i.value.length===CFG.pin.length)c();};
+})();
+</script>
+</body>
+</html>
