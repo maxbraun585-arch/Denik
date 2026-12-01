@@ -150,7 +150,8 @@ async function akce(typ) {
   if (!jmeno) { alert('Nejprve napište své jméno!'); $('inpJmeno').focus(); return; }
   localStorage.setItem('ap_worker', jmeno);
 
-  const sid = Number($('selStavba').value);
+    const sid = $('selStavba').value;
+
   const dnes = new Date().toISOString().slice(0, 10);
   const ted = new Date().toTimeString().slice(0, 5);
 
@@ -180,10 +181,11 @@ async function akce(typ) {
 
 async function hromadnyZapis() {
   const jmena = prompt('Zadejte jména pracovníků oddělená čárkou:\n(Např. Novák, Svoboda, Dvořák)');
-  if (!jmena) return;
+    const sid = $('selStavba').value;
+
   const hod = prompt('Kolik hodin dnes odpracovali?', '8.5');
   if (!hod || isNaN(Number(hod))) return;
-  const sid = Number($('selStavba').value);
+  
   const dnes = new Date().toISOString().slice(0, 10);
   const seznam = jmena.split(',').map(x => x.trim()).filter(Boolean);
   for (const j of seznam) {
