@@ -209,5 +209,73 @@ function render() {
   else if (aktivni.stav === 'prace') $('aktualniStav').innerHTML = `🔨 Pracuje od <strong>${aktivni.prichod_cas}</strong>`;
 
   const flt = $('filtrObdobi').value;
-  const vyber = zaznamy.filter(z => flt === 'dnes' ? z.datum === dnes : flt === 'mesic' ? z.datum.startsWith(mesic) : true);
+    const vyber = zaznamy.filter(z => flt === 'dnes' ? z.datum === dnes : flt === 'mesic' ? z.datum.startsWith(mesic) : true);
+
+  let celkemP = 0, celkemC = 0;
+  const poLidech = {};
+  vyber.forEach(z => {
+    const p = Number(z.prace_hod || 0);
+    const c = Number(z.cesta_hod || 0);
+    celkemP += p; celkemC += c;
+    poLidech[z.pracovnik] = (poLidech[z.pracovnik] || 0) + p;
+  });
+
+  $('sumPrace').textContent = celkemP.toFixed(1) + ' hod';
+  $('sumCesta').textContent = celkemC.toFixed(1) + ' hod';
+
+  $('souhrnLidi').innerHTML = Object.keys(poLidech).length ?
+    '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">SOUHRN PODLE PRACOVNÍKŮ:</div>' +
+    Object.entries(poLidech).map(([k, v]) => `<span style="display:inline-block;background:#334155;padding:4px 10px;border-radius:8px;margin:2px 4px 2px 0;font-size:13px">👷 <strong>${k}:</strong> ${v.toFixed(1)} hod</span>`).join('') : '';
+
+  $('seznamZaznamu').innerHTML = vyber.length ? vyber.map(z => `
+    <div class="row">
+      <div>
+        <strong>${z.pracovnik}</strong> <span style="color:#94a3b8;font-size:12px">(${z.datum})</span>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:2px">
+          ${z.odjezd_cas ? `🚗 ${z.odjezd_cas} ` : ''}
+          ${z.prichod_cas ? `🔨 ${z.prichod_cas} ` : ''}
+          ${z.odchod_cas ? `🏁 ${z.odchod_cas}` : ''}
+        </div>
+      </div>
+      <div style="text-align:right;display:flex;align-items:center;gap:8px">
+        <div>
+          <span class="pill ${z.stav === 'cesta' ? 'p-cesta' : z.stav === 'prace' ? 'p-prace' : 'p-hotovo'}">
+            ${z.stav === 'cesta' ? 'Na cestě' : z.stav === 'prace' ? 'Pracuje' : (z.prace_hod + ' hod')}
+          </span>
+          ${z.cesta_hod > 0 ? `<div style="font-size:11px;color:#fbbf24">cesta ${z.cesta_hod} h</div>` : ''}
+        </div>
+        <button class="del-btn no-p" onclick="smazat(${z.id})">✕</button>
+      </div>
+    </div>`).join('') : '<div style="text-align:center;color:#94a3b8;padding:12px">Zatím žádné záznamy docházky.</div>';
+}
+
+boot();
+
+(function(){
+  const c = document.createElement('canvas'); c.width = 192; c.height = 192;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, 192, 192);
+  x.fillStyle = '#2563eb'; x.fillRect(16, 16, 160, 160);
+  x.fillStyle = '#ffffff'; x.font = 'bold 82px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('DO', 96, 102);
+  const png = c.toDataURL('image/png');
+  ['icon', 'apple-touch-icon'].forEach(r => { const l = document.createElement('link'); l.rel = r; l.type = 'image/png'; l.href = png; document.head.appendChild(l); });
+})();
+
+(function(){
+  const PIN = NASTAVENI.pinKod;
+  if (!PIN || localStorage.getItem('ap_pin') === PIN) return;
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:sans-serif;padding:20px';
+  ov.innerHTML = '<div style="background:#2563eb;color:#fff;font-weight:900;font-size:28px;padding:14px 22px;border-radius:16px;margin-bottom:16px">DO</div><h2 style="margin:0 0 8px">Docházka ATLANTA Pc</h2><p style="color:#94a3b8;margin:0 0 20px;font-size:14px">Zadejte přístupový PIN týmu</p><input id="pinIn" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="font-size:28px;text-align:center;letter-spacing:8px;width:180px;padding:12px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff;outline:none"><button id="pinBtn" style="margin-top:16px;background:#2563eb;color:#fff;border:none;padding:12px 32px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">Odemknout</button>';
+  document.body.appendChild(ov);
+  const inp = document.getElementById('pinIn');
+  const chk = () => { if (inp.value === PIN) { localStorage.setItem('ap_pin', PIN); ov.remove(); } else { inp.value = ''; } };
+  document.getElementById('pinBtn').onclick = chk;
+  inp.onkeyup = e => { if (e.key === 'Enter' || inp.value.length === PIN.length) chk(); };
+})();
+</script>
+</body>
+</html>
+
 
